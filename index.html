@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Plan a week of Mediterranean-style meals around the groceries you already have."
+    />
+    <title>Olive &amp; Oats — Weekly meal planner</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Olive and Oats home">
+        <span class="brand-mark" aria-hidden="true">O</span>
+        <span>olive <span class="brand-amp">&amp;</span> oats</span>
+      </a>
+      <span class="header-note">A little more ease at the table</span>
+    </header>
+
+    <main id="top">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">YOUR WEEK, MADE SIMPLE</p>
+        <h1 id="page-title">Good meals start with<br /><em>what you already have.</em></h1>
+        <p class="intro-copy">
+          Add what’s in your kitchen and get five days of Mediterranean-style meal ideas,
+          planned around your groceries.
+        </p>
+      </section>
+
+      <div class="planner-layout">
+        <section class="pantry-panel" aria-labelledby="pantry-title">
+          <div class="panel-heading">
+            <span class="step-number" aria-hidden="true">01</span>
+            <div>
+              <p class="eyebrow">START WITH YOUR KITCHEN</p>
+              <h2 id="pantry-title">What do you have?</h2>
+            </div>
+          </div>
+
+          <label class="field-label" for="groceries">Your groceries</label>
+          <textarea
+            id="groceries"
+            name="groceries"
+            rows="7"
+            placeholder="Chickpeas, spinach, tomatoes…"
+            autocomplete="off"
+            spellcheck="true"
+          ></textarea>
+          <p class="field-hint">Separate items with a comma or put each one on a new line.</p>
+
+          <div class="diet-card" aria-labelledby="diet-title">
+            <div class="diet-icon" aria-hidden="true">✳</div>
+            <div>
+              <p class="diet-label" id="diet-title">DIETARY APPROACH</p>
+              <p class="diet-name">Mediterranean</p>
+              <p class="diet-copy">Plant-forward meals with whole grains, beans, olive oil, and fish.</p>
+            </div>
+          </div>
+
+          <button class="button button-primary generate-button" id="generate-button" type="button">
+            <span>Generate my week</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+          <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="results-panel" aria-labelledby="plan-title">
+          <div class="results-heading">
+            <div class="panel-heading">
+              <span class="step-number step-number-muted" aria-hidden="true">02</span>
+              <div>
+                <p class="eyebrow">FIVE DAYS, THREE MEALS A DAY</p>
+                <h2 id="plan-title">Your meal plan</h2>
+              </div>
+            </div>
+            <span class="plan-badge" id="plan-badge">YOUR FIRST PLAN</span>
+          </div>
+
+          <div class="empty-state" id="empty-state">
+            <div class="empty-illustration" aria-hidden="true">
+              <span class="empty-plate"></span>
+              <span class="empty-leaf empty-leaf-one"></span>
+              <span class="empty-leaf empty-leaf-two"></span>
+            </div>
+            <h3>Your week will take shape here.</h3>
+            <p>Add a few groceries, then generate a plan. You can try as many versions as you like.</p>
+          </div>
+
+          <div class="plan-content" id="plan-content" hidden>
+            <p class="plan-summary" id="plan-summary"></p>
+            <div class="days-grid" id="days-grid" aria-live="polite"></div>
+            <div class="plan-actions">
+              <button class="button button-secondary" id="reroll-button" type="button">
+                Try another plan
+              </button>
+              <button class="button button-confirm" id="confirm-button" type="button" disabled>
+                Choose this meal plan
+              </button>
+            </div>
+            <p class="confirmation-message" id="confirmation-message" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+      </div>
+
+      <section class="how-it-works" aria-labelledby="how-title">
+        <p class="eyebrow">A SIMPLE RHYTHM</p>
+        <h2 id="how-title">Plan, choose, start fresh.</h2>
+        <div class="rhythm-steps">
+          <p><span>1</span> Add the groceries you have.</p>
+          <p><span>2</span> Explore different weekly combinations.</p>
+          <p><span>3</span> Choose your week; your grocery list clears for next time.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>olive <span class="brand-amp">&amp;</span> oats</span>
+      <span>Simple ideas for the week ahead.</span>
+    </footer>
+  </body>
+</html>

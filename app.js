@@ -1,0 +1,310 @@
+const recipes = [
+  {
+    name: "Berry, oat & yogurt bowl",
+    type: "breakfast",
+    description: "Cool, creamy, and ready in a few minutes.",
+    ingredients: ["Greek yogurt", "berries", "oats", "walnuts"],
+  },
+  {
+    name: "Spinach & feta egg scramble",
+    type: "breakfast",
+    description: "Soft eggs with greens, herbs, and a little salty feta.",
+    ingredients: ["eggs", "spinach", "feta", "tomatoes"],
+  },
+  {
+    name: "Tomato hummus toast",
+    type: "breakfast",
+    description: "Whole-grain toast with hummus and crisp vegetables.",
+    ingredients: ["whole-grain bread", "hummus", "tomatoes", "cucumber"],
+  },
+  {
+    name: "Overnight oats with berries",
+    type: "breakfast",
+    description: "A make-ahead bowl with fruit and chia seeds.",
+    ingredients: ["oats", "Greek yogurt", "berries", "chia seeds"],
+  },
+  {
+    name: "Banana tahini toast",
+    type: "breakfast",
+    description: "Warm toast with banana, tahini, and crunchy walnuts.",
+    ingredients: ["whole-grain bread", "banana", "tahini", "walnuts"],
+  },
+  {
+    name: "Chickpea & cucumber salad",
+    type: "lunch",
+    description: "A bright bowl with lemon, parsley, and olive oil.",
+    ingredients: ["chickpeas", "cucumber", "tomatoes", "parsley"],
+  },
+  {
+    name: "Lentil tomato soup",
+    type: "lunch",
+    description: "A hearty soup with carrots and warming spices.",
+    ingredients: ["lentils", "tomatoes", "carrots", "onion"],
+  },
+  {
+    name: "Tuna & white bean bowl",
+    type: "lunch",
+    description: "White beans, tuna, greens, and a lemony dressing.",
+    ingredients: ["tuna", "white beans", "spinach", "lemon"],
+  },
+  {
+    name: "Quinoa & roasted vegetable bowl",
+    type: "lunch",
+    description: "A colorful grain bowl finished with hummus.",
+    ingredients: ["quinoa", "zucchini", "bell pepper", "hummus"],
+  },
+  {
+    name: "Hummus & greens wrap",
+    type: "lunch",
+    description: "A fresh whole-grain wrap with crunchy vegetables.",
+    ingredients: ["whole-grain wrap", "hummus", "spinach", "cucumber"],
+  },
+  {
+    name: "Lemon salmon & quinoa",
+    type: "dinner",
+    description: "Flaky salmon with herbs and a simple grain side.",
+    ingredients: ["salmon", "lemon", "quinoa", "spinach"],
+  },
+  {
+    name: "Chickpea spinach stew",
+    type: "dinner",
+    description: "A one-pan tomato stew with chickpeas and greens.",
+    ingredients: ["chickpeas", "spinach", "tomatoes", "onion"],
+  },
+  {
+    name: "Herby chicken & bulgur bowl",
+    type: "dinner",
+    description: "Tender chicken with grains, cucumber, and parsley.",
+    ingredients: ["chicken", "bulgur", "cucumber", "parsley"],
+  },
+  {
+    name: "Lentil stuffed peppers",
+    type: "dinner",
+    description: "Sweet peppers filled with lentils, tomato, and herbs.",
+    ingredients: ["bell pepper", "lentils", "tomatoes", "feta"],
+  },
+  {
+    name: "Mediterranean tomato pasta",
+    type: "dinner",
+    description: "Whole-wheat pasta with tomatoes, zucchini, and basil.",
+    ingredients: ["whole-wheat pasta", "tomatoes", "zucchini", "basil"],
+  },
+];
+
+const ingredientAliases = {
+  "Greek yogurt": ["greek yogurt", "yogurt", "yoghurt"],
+  berries: ["berries", "berry", "strawberries", "blueberries", "raspberries"],
+  oats: ["oats", "oat", "oatmeal"],
+  walnuts: ["walnuts", "walnut"],
+  eggs: ["eggs", "egg"],
+  spinach: ["spinach"],
+  feta: ["feta"],
+  tomatoes: ["tomatoes", "tomato", "cherry tomatoes"],
+  "whole-grain bread": ["whole-grain bread", "whole grain bread", "bread", "toast"],
+  hummus: ["hummus"],
+  cucumber: ["cucumber", "cucumbers"],
+  "chia seeds": ["chia seeds", "chia"],
+  banana: ["banana", "bananas"],
+  tahini: ["tahini"],
+  chickpeas: ["chickpeas", "chickpea", "garbanzo beans", "garbanzo"],
+  parsley: ["parsley"],
+  lentils: ["lentils", "lentil"],
+  carrots: ["carrots", "carrot"],
+  onion: ["onion", "onions", "red onion", "yellow onion"],
+  tuna: ["tuna"],
+  "white beans": ["white beans", "cannellini beans", "great northern beans"],
+  lemon: ["lemon", "lemons"],
+  quinoa: ["quinoa"],
+  zucchini: ["zucchini", "courgette"],
+  "bell pepper": ["bell pepper", "bell peppers", "red pepper", "yellow pepper"],
+  "whole-grain wrap": ["whole-grain wrap", "whole grain wrap", "wrap", "tortilla"],
+  salmon: ["salmon"],
+  chicken: ["chicken"],
+  bulgur: ["bulgur"],
+  "whole-wheat pasta": ["whole-wheat pasta", "whole wheat pasta", "pasta"],
+  basil: ["basil"],
+};
+
+const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+const meals = [
+  { key: "breakfast", label: "BREAKFAST" },
+  { key: "lunch", label: "LUNCH" },
+  { key: "dinner", label: "DINNER" },
+];
+
+const groceryInput = document.querySelector("#groceries");
+const generateButton = document.querySelector("#generate-button");
+const rerollButton = document.querySelector("#reroll-button");
+const confirmButton = document.querySelector("#confirm-button");
+const formMessage = document.querySelector("#form-message");
+const confirmationMessage = document.querySelector("#confirmation-message");
+const emptyState = document.querySelector("#empty-state");
+const planContent = document.querySelector("#plan-content");
+const planSummary = document.querySelector("#plan-summary");
+const daysGrid = document.querySelector("#days-grid");
+const planBadge = document.querySelector("#plan-badge");
+
+let currentPlan = null;
+let planConfirmed = false;
+
+function normalize(text) {
+  return text
+    .toLocaleLowerCase()
+    .replace(/[’']/g, "")
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function readGroceries() {
+  return groceryInput.value
+    .split(/[\n,;]+/)
+    .map(normalize)
+    .filter(Boolean);
+}
+
+function ingredientIsAvailable(ingredient, groceries) {
+  const aliases = ingredientAliases[ingredient] ?? [ingredient];
+  return groceries.some((grocery) =>
+    aliases.some((alias) => {
+      const escaped = normalize(alias).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`).test(grocery);
+    }),
+  );
+}
+
+function shuffle(items) {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled;
+}
+
+function matchingRecipes(type, groceries) {
+  return recipes
+    .filter((recipe) => recipe.type === type)
+    .map((recipe) => ({
+      ...recipe,
+      available: recipe.ingredients.filter((ingredient) => ingredientIsAvailable(ingredient, groceries)),
+    }))
+    .filter((recipe) => recipe.available.length > 0);
+}
+
+function makePlan(groceries) {
+  const pools = Object.fromEntries(meals.map(({ key }) => [key, shuffle(matchingRecipes(key, groceries))]));
+  const missingMealTypes = meals
+    .filter(({ key }) => pools[key].length === 0)
+    .map(({ label }) => label.toLocaleLowerCase());
+
+  if (missingMealTypes.length) {
+    return { error: `Your groceries didn’t match any ${missingMealTypes.join(" or ")} ideas yet. Add a few more ingredients and try again.` };
+  }
+
+  const plan = weekdays.map((day, dayIndex) => {
+    const dayMeals = Object.fromEntries(
+      meals.map(({ key }) => {
+        const pool = pools[key];
+        return [key, pool[dayIndex % pool.length]];
+      }),
+    );
+    return { day, meals: dayMeals };
+  });
+
+  return { plan };
+}
+
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, (character) => {
+    const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    return entities[character];
+  });
+}
+
+function mealMarkup(meal) {
+  const used = meal.available.join(", ");
+  const missing = meal.ingredients.filter((ingredient) => !meal.available.includes(ingredient));
+  const missingMarkup = missing.length
+    ? `<p class="ingredient-detail"><span>Also needs</span> ${missing.map(escapeHtml).join(", ")}</p>`
+    : `<p class="ingredient-detail ingredient-complete">Everything listed is in your groceries.</p>`;
+
+  return `
+    <article class="meal-card">
+      <p class="meal-type">${meal.label}</p>
+      <h4>${escapeHtml(meal.name)}</h4>
+      <p class="meal-description">${escapeHtml(meal.description)}</p>
+      <p class="ingredient-detail"><span>From your list</span> ${used.split(", ").map(escapeHtml).join(", ")}</p>
+      ${missingMarkup}
+    </article>
+  `;
+}
+
+function renderPlan() {
+  daysGrid.innerHTML = currentPlan
+    .map(
+      ({ day, meals: dayMeals }) => `
+        <article class="day-card">
+          <h3>${day}</h3>
+          ${meals.map(({ key }) => mealMarkup(dayMeals[key])).join("")}
+        </article>
+      `,
+    )
+    .join("");
+
+  const groceryMatches = new Set(
+    currentPlan.flatMap(({ meals: dayMeals }) => meals.flatMap(({ key }) => dayMeals[key].available)),
+  );
+  planSummary.textContent = `Built around ${groceryMatches.size} ingredient${groceryMatches.size === 1 ? "" : "s"} from your list. Each idea shows what you have and what else it needs.`;
+  emptyState.hidden = true;
+  planContent.hidden = false;
+  planBadge.textContent = planConfirmed ? "CHOSEN FOR YOUR WEEK" : "A FRESH PLAN";
+  confirmButton.disabled = planConfirmed;
+  confirmButton.textContent = planConfirmed ? "Meal plan chosen" : "Choose this meal plan";
+  rerollButton.disabled = planConfirmed;
+}
+
+function updateControls() {
+  generateButton.disabled = readGroceries().length === 0;
+}
+
+function generatePlan() {
+  const groceries = readGroceries();
+  formMessage.textContent = "";
+  confirmationMessage.textContent = "";
+
+  if (groceries.length === 0) {
+    formMessage.textContent = "Add a few groceries first so the meal ideas can use what you have.";
+    return;
+  }
+
+  const result = makePlan(groceries);
+  if (result.error) {
+    formMessage.textContent = result.error;
+    return;
+  }
+
+  currentPlan = result.plan;
+  planConfirmed = false;
+  renderPlan();
+}
+
+generateButton.addEventListener("click", generatePlan);
+rerollButton.addEventListener("click", generatePlan);
+
+confirmButton.addEventListener("click", () => {
+  if (!currentPlan || planConfirmed) return;
+
+  planConfirmed = true;
+  groceryInput.value = "";
+  updateControls();
+  renderPlan();
+  confirmationMessage.textContent = "Your week is set. The grocery box is clear and ready for next time.";
+});
+
+groceryInput.addEventListener("input", () => {
+  updateControls();
+  formMessage.textContent = "";
+});
+
+updateControls();
