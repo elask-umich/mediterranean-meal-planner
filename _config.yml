@@ -1,3 +1,4 @@
 exclude:
   - AGENTS.md
   - ROUNDS.md
+  - docs/superpowers

@@ -417,6 +417,13 @@ textarea::placeholder {
   font-size: 14px;
 }
 
+.meal-movement-instructions {
+  margin: -8px 0 17px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .days-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -453,6 +460,13 @@ textarea::placeholder {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
+}
+
+.meal-time {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .meal-card h4 {

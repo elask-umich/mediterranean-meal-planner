@@ -127,9 +127,9 @@ const ingredientAliases = {
 
 const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const meals = [
-  { key: "breakfast", label: "BREAKFAST" },
-  { key: "lunch", label: "LUNCH" },
-  { key: "dinner", label: "DINNER" },
+  { key: "breakfast", label: "BREAKFAST", time: "7:00–9:00 AM" },
+  { key: "lunch", label: "LUNCH", time: "12:30–2:30 PM" },
+  { key: "dinner", label: "DINNER", time: "6:30–8:30 PM" },
 ];
 
 const groceryInput = document.querySelector("#groceries");
@@ -223,6 +223,9 @@ function escapeHtml(text) {
 }
 
 function mealMarkup(meal) {
+  const mealDetails = meals.find(({ key }) => key === meal.type);
+  const mealLabel = mealDetails?.label ?? "MEAL";
+  const mealTime = mealDetails?.time ?? "";
   const used = meal.available.join(", ");
   const missing = meal.ingredients.filter((ingredient) => !meal.available.includes(ingredient));
   const missingMarkup = missing.length
@@ -231,7 +234,7 @@ function mealMarkup(meal) {
 
   return `
     <article class="meal-card">
-      <p class="meal-type">${meal.label}</p>
+      <p class="meal-type">${escapeHtml(mealLabel)} <span class="meal-time">${escapeHtml(mealTime)}</span></p>
       <h4>${escapeHtml(meal.name)}</h4>
       <p class="meal-description">${escapeHtml(meal.description)}</p>
       <p class="ingredient-detail"><span>From your list</span> ${used.split(", ").map(escapeHtml).join(", ")}</p>
@@ -252,10 +255,7 @@ function renderPlan() {
     )
     .join("");
 
-  const groceryMatches = new Set(
-    currentPlan.flatMap(({ meals: dayMeals }) => meals.flatMap(({ key }) => dayMeals[key].available)),
-  );
-  planSummary.textContent = `Built around ${groceryMatches.size} ingredient${groceryMatches.size === 1 ? "" : "s"} from your list. Each idea shows what you have and what else it needs.`;
+  planSummary.textContent = "Built around 3-5 ingredients from your list.";
   emptyState.hidden = true;
   planContent.hidden = false;
   planBadge.textContent = planConfirmed ? "CHOSEN FOR YOUR WEEK" : "A FRESH PLAN";
