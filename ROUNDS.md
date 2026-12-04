@@ -13,3 +13,15 @@ In this revision, I implemented more customization capabilities within the gener
 
 ### Why next (my own words)
 These changes are to give the meal plan more structure for the user to schedule their week. Also, the timing structure allows for more flexibility with the user's grocery input. As well, if a user doesn't have many ingredients on hand, they can gather meals to plan and shop for, without guessing in the store for additional ingredients that they may need.
+
+## 2. Weekly Shopping Checklist
+
+- **Spec:** docs/superpowers/specs/2026-12-04-shopping-checklist-design.md
+- **Plan:** docs/superpowers/plans/2026-12-04-shopping-checklist.md
+- **Commits:** 50136c5..9e01702
+
+### What's new (my own words)
+For round 2, I've decided to add a consolidated shopping checklist. This list now combines missing ingredients across the week, remove duplicates, allows the user check items off, and provide a Copy List button.
+
+### Why next (my own words)
+This shopping list updates when a user generates a new plan and stays available after they choose the weekly meal plan. This way, the user can copy and paste this list where-ever they want, keep it within the site page to come back to, and compiles their full shopping list so that they do not need to manually write it themselves.
