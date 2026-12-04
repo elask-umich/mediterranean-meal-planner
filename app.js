@@ -358,11 +358,14 @@ daysGrid.addEventListener("dragstart", (event) => {
 });
 
 daysGrid.addEventListener("dragover", (event) => {
+  if (!draggedMeal) return;
+
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "none";
   const card = event.target.closest(".meal-card");
   if (!card || !draggedMeal || card.dataset.mealType !== draggedMeal.mealKey) return;
   if (Number(card.dataset.dayIndex) === draggedMeal.dayIndex) return;
 
-  event.preventDefault();
   event.dataTransfer.dropEffect = "move";
   card.classList.add("is-drop-target");
 });
@@ -373,13 +376,15 @@ daysGrid.addEventListener("dragleave", (event) => {
 });
 
 daysGrid.addEventListener("drop", (event) => {
+  if (!draggedMeal) return;
+
+  event.preventDefault();
   const card = event.target.closest(".meal-card");
   if (!card || !draggedMeal || card.dataset.mealType !== draggedMeal.mealKey) return;
 
   const destinationDayIndex = Number(card.dataset.dayIndex);
   if (destinationDayIndex === draggedMeal.dayIndex) return;
 
-  event.preventDefault();
   swapMeals(draggedMeal.dayIndex, destinationDayIndex, draggedMeal.mealKey);
 });
 
