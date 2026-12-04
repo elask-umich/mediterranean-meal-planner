@@ -95,6 +95,19 @@
               Drag a meal to the same slot on another day to swap it, or focus a meal and use the left or right arrow key.
             </p>
             <div class="days-grid" id="days-grid"></div>
+            <section class="shopping-list-section" aria-labelledby="shopping-list-title">
+              <div class="shopping-list-heading">
+                <h3 id="shopping-list-title">Shopping list</h3>
+                <button class="button button-secondary" id="copy-shopping-list" type="button" disabled>
+                  Copy list
+                </button>
+              </div>
+              <p class="shopping-empty" id="shopping-empty" hidden>
+                Everything in these meal ideas is already in your groceries.
+              </p>
+              <ul class="shopping-items" id="shopping-items"></ul>
+              <p class="shopping-message" id="shopping-message" role="status" aria-live="polite"></p>
+            </section>
             <div class="plan-actions">
               <button class="button button-secondary" id="reroll-button" type="button">
                 Try another plan
