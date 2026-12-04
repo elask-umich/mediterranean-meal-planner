@@ -143,10 +143,15 @@ const planContent = document.querySelector("#plan-content");
 const planSummary = document.querySelector("#plan-summary");
 const daysGrid = document.querySelector("#days-grid");
 const planBadge = document.querySelector("#plan-badge");
+const shoppingItems = document.querySelector("#shopping-items");
+const shoppingEmpty = document.querySelector("#shopping-empty");
+const copyShoppingListButton = document.querySelector("#copy-shopping-list");
+const shoppingMessage = document.querySelector("#shopping-message");
 
 let currentPlan = null;
 let planConfirmed = false;
 let draggedMeal = null;
+let checkedShoppingItems = new Set();
 
 function normalize(text) {
   return text
@@ -308,6 +313,55 @@ function renderPlan() {
   confirmButton.disabled = planConfirmed;
   confirmButton.textContent = planConfirmed ? "Meal plan chosen" : "Choose this meal plan";
   rerollButton.disabled = planConfirmed;
+  renderShoppingList();
+}
+
+function getMissingIngredients() {
+  if (!currentPlan) return [];
+
+  const missingIngredients = new Set();
+  currentPlan.forEach(({ meals: dayMeals }) => {
+    meals.forEach(({ key }) => {
+      const meal = dayMeals[key];
+      meal.ingredients
+        .filter((ingredient) => !meal.available.includes(ingredient))
+        .forEach((ingredient) => missingIngredients.add(ingredient));
+    });
+  });
+
+  return [...missingIngredients].sort((first, second) => first.localeCompare(second));
+}
+
+function renderShoppingList() {
+  const ingredients = getMissingIngredients();
+  shoppingItems.replaceChildren();
+  shoppingItems.hidden = ingredients.length === 0;
+  shoppingEmpty.hidden = ingredients.length !== 0;
+  copyShoppingListButton.disabled = ingredients.length === 0;
+  shoppingMessage.textContent = "";
+
+  ingredients.forEach((ingredient, index) => {
+    const item = document.createElement("li");
+    const checkbox = document.createElement("input");
+    const label = document.createElement("label");
+    const checkboxId = `shopping-item-${index}`;
+
+    checkbox.type = "checkbox";
+    checkbox.id = checkboxId;
+    checkbox.checked = checkedShoppingItems.has(ingredient);
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) {
+        checkedShoppingItems.add(ingredient);
+      } else {
+        checkedShoppingItems.delete(ingredient);
+      }
+    });
+
+    label.htmlFor = checkboxId;
+    label.textContent = ingredient;
+    item.append(checkbox, label);
+    shoppingItems.append(item);
+  });
 }
 
 function swapMeals(fromDayIndex, toDayIndex, mealKey) {
@@ -417,6 +471,7 @@ function generatePlan() {
   const groceries = readGroceries();
   formMessage.textContent = "";
   confirmationMessage.textContent = "";
+  shoppingMessage.textContent = "";
 
   if (groceries.length === 0) {
     formMessage.textContent = "Add a few groceries first so the meal ideas can use what you have.";
@@ -431,6 +486,7 @@ function generatePlan() {
 
   currentPlan = result.plan;
   planConfirmed = false;
+  checkedShoppingItems.clear();
   renderPlan();
 }
 
