@@ -146,6 +146,7 @@ const planBadge = document.querySelector("#plan-badge");
 
 let currentPlan = null;
 let planConfirmed = false;
+let draggedMeal = null;
 
 function normalize(text) {
   return text
@@ -260,7 +261,7 @@ function escapeHtml(text) {
   });
 }
 
-function mealMarkup(meal) {
+function mealMarkup(meal, dayIndex) {
   const mealDetails = meals.find(({ key }) => key === meal.type);
   const mealLabel = mealDetails?.label ?? "MEAL";
   const mealTime = mealDetails?.time ?? "";
@@ -271,7 +272,14 @@ function mealMarkup(meal) {
     : `<p class="ingredient-detail ingredient-complete">Everything listed is in your groceries.</p>`;
 
   return `
-    <article class="meal-card">
+    <article
+      class="meal-card"
+      data-day-index="${dayIndex}"
+      data-meal-type="${meal.type}"
+      tabindex="0"
+      draggable="true"
+      aria-describedby="meal-movement-instructions"
+    >
       <p class="meal-type">${escapeHtml(mealLabel)} <span class="meal-time">${escapeHtml(mealTime)}</span></p>
       <h4>${escapeHtml(meal.name)}</h4>
       <p class="meal-description">${escapeHtml(meal.description)}</p>
@@ -284,10 +292,10 @@ function mealMarkup(meal) {
 function renderPlan() {
   daysGrid.innerHTML = currentPlan
     .map(
-      ({ day, meals: dayMeals }) => `
+      ({ day, meals: dayMeals }, dayIndex) => `
         <article class="day-card">
           <h3>${day}</h3>
-          ${meals.map(({ key }) => mealMarkup(dayMeals[key])).join("")}
+          ${meals.map(({ key }) => mealMarkup(dayMeals[key], dayIndex)).join("")}
         </article>
       `,
     )
@@ -301,6 +309,100 @@ function renderPlan() {
   confirmButton.textContent = planConfirmed ? "Meal plan chosen" : "Choose this meal plan";
   rerollButton.disabled = planConfirmed;
 }
+
+function swapMeals(fromDayIndex, toDayIndex, mealKey) {
+  if (
+    !currentPlan ||
+    !Number.isInteger(fromDayIndex) ||
+    !Number.isInteger(toDayIndex) ||
+    fromDayIndex < 0 ||
+    toDayIndex < 0 ||
+    fromDayIndex >= currentPlan.length ||
+    toDayIndex >= currentPlan.length ||
+    fromDayIndex === toDayIndex ||
+    !meals.some(({ key }) => key === mealKey)
+  ) {
+    return false;
+  }
+
+  const sourceDay = currentPlan[fromDayIndex];
+  const destinationDay = currentPlan[toDayIndex];
+  [sourceDay.meals[mealKey], destinationDay.meals[mealKey]] = [
+    destinationDay.meals[mealKey],
+    sourceDay.meals[mealKey],
+  ];
+
+  renderPlan();
+  const mealLabel = meals.find(({ key }) => key === mealKey).label.toLocaleLowerCase();
+  confirmationMessage.textContent = `Swapped ${sourceDay.day} ${mealLabel} with ${destinationDay.day} ${mealLabel}.`;
+  return true;
+}
+
+function focusMeal(dayIndex, mealKey) {
+  daysGrid
+    .querySelector(`.meal-card[data-day-index="${dayIndex}"][data-meal-type="${mealKey}"]`)
+    ?.focus();
+}
+
+daysGrid.addEventListener("dragstart", (event) => {
+  const card = event.target.closest(".meal-card");
+  if (!card) return;
+
+  draggedMeal = {
+    dayIndex: Number(card.dataset.dayIndex),
+    mealKey: card.dataset.mealType,
+  };
+  event.dataTransfer.effectAllowed = "move";
+  event.dataTransfer.setData("text/plain", `${draggedMeal.dayIndex}:${draggedMeal.mealKey}`);
+  card.classList.add("is-dragging");
+});
+
+daysGrid.addEventListener("dragover", (event) => {
+  const card = event.target.closest(".meal-card");
+  if (!card || !draggedMeal || card.dataset.mealType !== draggedMeal.mealKey) return;
+  if (Number(card.dataset.dayIndex) === draggedMeal.dayIndex) return;
+
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "move";
+  card.classList.add("is-drop-target");
+});
+
+daysGrid.addEventListener("dragleave", (event) => {
+  const card = event.target.closest(".meal-card");
+  if (card && !card.contains(event.relatedTarget)) card.classList.remove("is-drop-target");
+});
+
+daysGrid.addEventListener("drop", (event) => {
+  const card = event.target.closest(".meal-card");
+  if (!card || !draggedMeal || card.dataset.mealType !== draggedMeal.mealKey) return;
+
+  const destinationDayIndex = Number(card.dataset.dayIndex);
+  if (destinationDayIndex === draggedMeal.dayIndex) return;
+
+  event.preventDefault();
+  swapMeals(draggedMeal.dayIndex, destinationDayIndex, draggedMeal.mealKey);
+});
+
+daysGrid.addEventListener("dragend", () => {
+  daysGrid.querySelectorAll(".is-dragging, .is-drop-target").forEach((card) => {
+    card.classList.remove("is-dragging", "is-drop-target");
+  });
+  draggedMeal = null;
+});
+
+daysGrid.addEventListener("keydown", (event) => {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+
+  const card = event.target.closest(".meal-card");
+  if (!card) return;
+
+  event.preventDefault();
+  const fromDayIndex = Number(card.dataset.dayIndex);
+  const toDayIndex = fromDayIndex + (event.key === "ArrowLeft" ? -1 : 1);
+  const mealKey = card.dataset.mealType;
+
+  if (swapMeals(fromDayIndex, toDayIndex, mealKey)) focusMeal(toDayIndex, mealKey);
+});
 
 function updateControls() {
   generateButton.disabled = readGroceries().length === 0;
