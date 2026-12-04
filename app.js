@@ -490,6 +490,23 @@ function generatePlan() {
   renderPlan();
 }
 
+copyShoppingListButton.addEventListener("click", async () => {
+  const ingredients = getMissingIngredients();
+  if (ingredients.length === 0) return;
+
+  if (!navigator.clipboard?.writeText) {
+    shoppingMessage.textContent = "Copying isn’t available here, but you can still check off the ingredients on this list.";
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(ingredients.join("\n"));
+    shoppingMessage.textContent = "Shopping list copied.";
+  } catch {
+    shoppingMessage.textContent = "We couldn’t copy the list, but you can still check off the ingredients here.";
+  }
+});
+
 generateButton.addEventListener("click", generatePlan);
 rerollButton.addEventListener("click", generatePlan);
 
