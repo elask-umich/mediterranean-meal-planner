@@ -193,7 +193,7 @@ function matchingRecipes(type, groceries) {
 }
 
 function makePlan(groceries) {
-  const pools = Object.fromEntries(meals.map(({ key }) => [key, shuffle(matchingRecipes(key, groceries))]));
+  const pools = Object.fromEntries(meals.map(({ key }) => [key, matchingRecipes(key, groceries)]));
   const missingMealTypes = meals
     .filter(({ key }) => pools[key].length === 0)
     .map(({ label }) => label.toLocaleLowerCase());
@@ -202,11 +202,49 @@ function makePlan(groceries) {
     return { error: `Your groceries didn’t match any ${missingMealTypes.join(" or ")} ideas yet. Add a few more ingredients and try again.` };
   }
 
+  const seedOptions = [];
+  pools.breakfast.forEach((breakfast) => {
+    pools.lunch.forEach((lunch) => {
+      pools.dinner.forEach((dinner) => {
+        const ingredients = new Set([
+          ...breakfast.available,
+          ...lunch.available,
+          ...dinner.available,
+        ]);
+
+        if (ingredients.size >= 3 && ingredients.size <= 5) {
+          seedOptions.push({ breakfast, lunch, dinner, ingredients });
+        }
+      });
+    });
+  });
+
+  if (seedOptions.length === 0) {
+    return {
+      error: "Your groceries match all three meal types, but not within a 3–5 ingredient focus. Adjust your list so a smaller group can work across breakfast, lunch, and dinner.",
+    };
+  }
+
+  const seed = shuffle(seedOptions)[0];
+  const focusIngredients = seed.ingredients;
+  const seedRecipes = {
+    breakfast: seed.breakfast,
+    lunch: seed.lunch,
+    dinner: seed.dinner,
+  };
+  const compatiblePools = Object.fromEntries(
+    meals.map(({ key }) => [
+      key,
+      shuffle(pools[key].filter((recipe) => recipe.available.every((ingredient) => focusIngredients.has(ingredient)))),
+    ]),
+  );
+
   const plan = weekdays.map((day, dayIndex) => {
     const dayMeals = Object.fromEntries(
       meals.map(({ key }) => {
-        const pool = pools[key];
-        return [key, pool[dayIndex % pool.length]];
+        const pool = compatiblePools[key];
+        const recipe = dayIndex === 0 ? seedRecipes[key] : pool[(dayIndex - 1) % pool.length];
+        return [key, recipe];
       }),
     );
     return { day, meals: dayMeals };
